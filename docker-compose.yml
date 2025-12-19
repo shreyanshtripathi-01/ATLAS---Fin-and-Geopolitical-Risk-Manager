@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: geoecon_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+    networks:
+      - app-network
+
+  frontend:
+    # We will build this from the frontend folder later
+    # For now, we can use a node image or comment it out until initialized
+    # using 'npm run dev' locally is often easier for dev than dockerizing frontend in dev
+    # but for full simulation:
+    image: node:18-alpine
+    container_name: geoecon_frontend
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host"
+    networks:
+      - app-network
+    depends_on:
+      - backend
+
+networks:
+  app-network:
+    driver: bridge
