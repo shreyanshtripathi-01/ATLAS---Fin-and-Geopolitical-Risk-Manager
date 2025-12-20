@@ -1,19 +1,43 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Zap, Mail, Lock, User, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { DotGrid } from '../components/DotGrid';
+import { useAuth } from '../context/AuthContext';
 
 export const SignupPage = () => {
     const navigate = useNavigate();
+    const { signup } = useAuth();
     const [showPassword, setShowPassword] = useState(false);
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        // TODO: Implement actual auth
-        navigate('/dashboard');
+        setError('');
+        setIsLoading(true);
+
+        if (!name || !email || !password) {
+            setError('Please fill in all fields');
+            setIsLoading(false);
+            return;
+        }
+
+        if (password.length < 6) {
+            setError('Password must be at least 6 characters');
+            setIsLoading(false);
+            return;
+        }
+
+        const success = await signup(name, email, password);
+        if (success) {
+            navigate('/dashboard');
+        } else {
+            setError('Failed to create account');
+        }
+        setIsLoading(false);
     };
 
     return (
@@ -26,16 +50,14 @@ export const SignupPage = () => {
             padding: '2rem',
             position: 'relative'
         }}>
-            {/* Dot Grid Background */}
             <DotGrid
                 dotSize={1.5}
                 gap={28}
                 baseColor="rgba(0, 0, 0, 0.06)"
-                hoverColor="rgba(37, 99, 235, 0.6)"
+                hoverColor="rgba(99, 102, 241, 0.5)"
                 proximity={120}
             />
 
-            {/* Signup Card */}
             <div style={{
                 position: 'relative',
                 zIndex: 10,
@@ -49,20 +71,10 @@ export const SignupPage = () => {
             }}>
                 {/* Logo */}
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-                    <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <div style={{
-                            width: '40px',
-                            height: '40px',
-                            borderRadius: '10px',
-                            background: 'var(--accent)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                        }}>
-                            <Zap style={{ width: '22px', height: '22px', color: '#fff' }} />
-                        </div>
-                        <span style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-dark)' }}>
-                            Atlas<span style={{ color: 'var(--accent)' }}>.ai</span>
+                    <Link to="/" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <img src="/logo.svg" alt="Atlas" style={{ width: '44px', height: '44px' }} />
+                        <span style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-dark)', letterSpacing: '-0.02em' }}>
+                            ATLAS
                         </span>
                     </Link>
                 </div>
@@ -73,32 +85,34 @@ export const SignupPage = () => {
                         Create your account
                     </h1>
                     <p style={{ fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
-                        Start your free trial today
+                        Get started with ATLAS
                     </p>
                 </div>
 
+                {/* Error Message */}
+                {error && (
+                    <div style={{
+                        background: 'var(--danger-bg)',
+                        color: 'var(--danger)',
+                        padding: '0.75rem 1rem',
+                        borderRadius: '10px',
+                        marginBottom: '1.5rem',
+                        fontSize: '0.875rem',
+                        fontWeight: 500
+                    }}>
+                        {error}
+                    </div>
+                )}
+
                 {/* Form */}
                 <form onSubmit={handleSubmit}>
+                    {/* Name */}
                     <div style={{ marginBottom: '1.25rem' }}>
-                        <label style={{
-                            display: 'block',
-                            fontSize: '0.875rem',
-                            fontWeight: 500,
-                            color: 'var(--text-dark)',
-                            marginBottom: '0.5rem'
-                        }}>
+                        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-body)', marginBottom: '0.5rem' }}>
                             Full Name
                         </label>
                         <div style={{ position: 'relative' }}>
-                            <User style={{
-                                position: 'absolute',
-                                left: '14px',
-                                top: '50%',
-                                transform: 'translateY(-50%)',
-                                width: '18px',
-                                height: '18px',
-                                color: 'var(--text-muted)'
-                            }} />
+                            <User style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', width: '18px', height: '18px', color: 'var(--text-muted)' }} />
                             <input
                                 type="text"
                                 value={name}
@@ -106,11 +120,11 @@ export const SignupPage = () => {
                                 placeholder="John Doe"
                                 style={{
                                     width: '100%',
-                                    padding: '0.75rem 0.75rem 0.75rem 2.75rem',
+                                    padding: '0.875rem 1rem 0.875rem 2.75rem',
+                                    borderRadius: '12px',
                                     border: '1px solid var(--border)',
-                                    borderRadius: '10px',
+                                    background: 'var(--bg-muted)',
                                     fontSize: '0.9375rem',
-                                    background: 'var(--bg-page)',
                                     color: 'var(--text-dark)',
                                     outline: 'none'
                                 }}
@@ -118,38 +132,25 @@ export const SignupPage = () => {
                         </div>
                     </div>
 
+                    {/* Email */}
                     <div style={{ marginBottom: '1.25rem' }}>
-                        <label style={{
-                            display: 'block',
-                            fontSize: '0.875rem',
-                            fontWeight: 500,
-                            color: 'var(--text-dark)',
-                            marginBottom: '0.5rem'
-                        }}>
+                        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-body)', marginBottom: '0.5rem' }}>
                             Email
                         </label>
                         <div style={{ position: 'relative' }}>
-                            <Mail style={{
-                                position: 'absolute',
-                                left: '14px',
-                                top: '50%',
-                                transform: 'translateY(-50%)',
-                                width: '18px',
-                                height: '18px',
-                                color: 'var(--text-muted)'
-                            }} />
+                            <Mail style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', width: '18px', height: '18px', color: 'var(--text-muted)' }} />
                             <input
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                placeholder="you@example.com"
+                                placeholder="you@company.com"
                                 style={{
                                     width: '100%',
-                                    padding: '0.75rem 0.75rem 0.75rem 2.75rem',
+                                    padding: '0.875rem 1rem 0.875rem 2.75rem',
+                                    borderRadius: '12px',
                                     border: '1px solid var(--border)',
-                                    borderRadius: '10px',
+                                    background: 'var(--bg-muted)',
                                     fontSize: '0.9375rem',
-                                    background: 'var(--bg-page)',
                                     color: 'var(--text-dark)',
                                     outline: 'none'
                                 }}
@@ -157,38 +158,25 @@ export const SignupPage = () => {
                         </div>
                     </div>
 
+                    {/* Password */}
                     <div style={{ marginBottom: '1.5rem' }}>
-                        <label style={{
-                            display: 'block',
-                            fontSize: '0.875rem',
-                            fontWeight: 500,
-                            color: 'var(--text-dark)',
-                            marginBottom: '0.5rem'
-                        }}>
+                        <label style={{ display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-body)', marginBottom: '0.5rem' }}>
                             Password
                         </label>
                         <div style={{ position: 'relative' }}>
-                            <Lock style={{
-                                position: 'absolute',
-                                left: '14px',
-                                top: '50%',
-                                transform: 'translateY(-50%)',
-                                width: '18px',
-                                height: '18px',
-                                color: 'var(--text-muted)'
-                            }} />
+                            <Lock style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', width: '18px', height: '18px', color: 'var(--text-muted)' }} />
                             <input
                                 type={showPassword ? 'text' : 'password'}
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                placeholder="Min 8 characters"
+                                placeholder="Min 6 characters"
                                 style={{
                                     width: '100%',
-                                    padding: '0.75rem 2.75rem 0.75rem 2.75rem',
+                                    padding: '0.875rem 2.75rem',
+                                    borderRadius: '12px',
                                     border: '1px solid var(--border)',
-                                    borderRadius: '10px',
+                                    background: 'var(--bg-muted)',
                                     fontSize: '0.9375rem',
-                                    background: 'var(--bg-page)',
                                     color: 'var(--text-dark)',
                                     outline: 'none'
                                 }}
@@ -196,47 +184,43 @@ export const SignupPage = () => {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                style={{
-                                    position: 'absolute',
-                                    right: '14px',
-                                    top: '50%',
-                                    transform: 'translateY(-50%)',
-                                    background: 'none',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    color: 'var(--text-muted)'
-                                }}
+                                style={{ position: 'absolute', right: '14px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
                             >
                                 {showPassword ? <EyeOff style={{ width: '18px', height: '18px' }} /> : <Eye style={{ width: '18px', height: '18px' }} />}
                             </button>
                         </div>
                     </div>
 
+                    {/* Submit */}
                     <button
                         type="submit"
-                        className="btn btn-primary"
+                        disabled={isLoading}
                         style={{
                             width: '100%',
                             padding: '0.875rem',
+                            borderRadius: '12px',
+                            border: 'none',
+                            background: 'linear-gradient(135deg, var(--accent), #8b5cf6)',
+                            color: '#fff',
                             fontSize: '0.9375rem',
                             fontWeight: 600,
-                            borderRadius: '10px'
+                            cursor: isLoading ? 'not-allowed' : 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '0.5rem',
+                            opacity: isLoading ? 0.7 : 1
                         }}
                     >
-                        Create Account
-                        <ArrowRight style={{ width: '18px', height: '18px' }} />
+                        {isLoading ? 'Creating account...' : 'Create Account'}
+                        {!isLoading && <ArrowRight style={{ width: '18px', height: '18px' }} />}
                     </button>
                 </form>
 
-                {/* Footer */}
-                <p style={{
-                    textAlign: 'center',
-                    marginTop: '1.5rem',
-                    fontSize: '0.875rem',
-                    color: 'var(--text-muted)'
-                }}>
+                {/* Login link */}
+                <p style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.9375rem', color: 'var(--text-muted)' }}>
                     Already have an account?{' '}
-                    <Link to="/login" style={{ color: 'var(--accent)', fontWeight: 500, textDecoration: 'none' }}>
+                    <Link to="/login" style={{ color: 'var(--accent)', textDecoration: 'none', fontWeight: 600 }}>
                         Sign in
                     </Link>
                 </p>
