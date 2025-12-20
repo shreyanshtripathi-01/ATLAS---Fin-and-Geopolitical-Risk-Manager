@@ -14,3 +14,6 @@ A unified geopolitical, economic, financial, and historical intelligence platfor
 - **Backend**: FastAPI (Python)
 - **Database**: Supabase (PostgreSQL)
 - **DevOps**: Docker, GitHub Actions, Vercel
+
+
+//This is the edited file in the remote branch, will be pulled in local, and later merged.
