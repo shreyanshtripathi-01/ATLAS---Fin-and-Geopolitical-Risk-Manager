@@ -1,4 +1,4 @@
-# GeoEcon Market Watch
+# ATLAS Financial Manager
 
 A unified geopolitical, economic, financial, and historical intelligence platform using modern DevOps practices.
 
